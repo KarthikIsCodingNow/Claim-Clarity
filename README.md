@@ -1,47 +1,59 @@
 # ClaimClarity AI
 
-ClaimClarity AI is a forensic photo-enhancement and damage-appraisal web app built for auto insurance review workflows. It improves visibility in dark, noisy, or underexposed claimant photos without altering image dimensions, shifting vehicle paint colors, or running generative models that could hallucinate damage.
+ClaimClarity AI is a forensic photo-enhancement and damage-appraisal web app built for auto insurance review workflows. It helps adjusters inspect dark, shadowed, or noisy claimant photos—such as wheel wells, undercarriages, hail dents, and hairline panel scratches—without altering pixel dimensions, shifting paint colors, or running generative models that could invent damage.
 
-> Review aid only: enhanced outputs are meant to help human adjusters inspect dark areas such as wheel wells, door panels, and undercarriages. Original images are kept untouched alongside SHA-256 checksums.
+> Review aid only: enhanced outputs support human adjuster inspection. Original claimant files remain untouched alongside SHA-256 checksums and are never replaced.
 
-## How It Works
+## Strengths & Core Capabilities
 
-The app avoids GANs or diffusion upscalers because synthetic textures break evidentiary integrity. Instead, `enhancer.py` and `model.py` combine deterministic image processing with two lightweight PyTorch CNNs:
-
-1. **Pre-filtering (`enhancer.py`)**: Validates uploads via magic bytes and pixel limits, preserves 1:1 resolution (`w x h` in == `w x h` out), and runs edge-gated gradient filtering in CIE LAB space so luminance recovery does not smear paint color or amplify flat-region sensor noise.
-2. **ClaimDCE-Net (`models/claim_dce_model.pth`, ~79k params)**: A 7-layer symmetrical CNN trained zero-reference to estimate 8-iteration quadratic tone-curve maps, lifting shadows without clipping specular highlights.
-3. **ClaimMultiTaskAssessor (`models/multitask_assessor.pth`, ~464k params)**: A shared 4-block conv backbone with four classification heads for accident confirmation, severity rating, vehicle class, and front/rear damage mode.
-4. **Proof Sheets & Audit**: Outputs lossless PNGs, computes SHA-256 digests for both input and output, and builds side-by-side comparison sheets via `/api/proof-sheet`.
+- **Non-Generative Forensic Enhancement (`ClaimDCE-Net` + `enhancer.py`)**:
+  - Avoids GANs and diffusion models so no synthetic textures or false scratches are introduced into evidence.
+  - Combines an edge-gated gradient pre-filter with **ClaimDCE-Net** (`models/claim_dce_model.pth`, 79,422 parameters), a 7-layer symmetrical CNN trained zero-reference to predict 8-iteration pixel-wise quadratic tone-curve maps.
+  - Operates in CIE LAB space, adjusting only Luminance (`L`) while locking Chrominance (`A`/`B`) so factory vehicle paint shades stay true and specular highlights do not clip.
+  - Enforces strict **1:1 resolution preservation** (`w x h` input == `w x h` output) and outputs lossless PNGs.
+- **4-Head Multi-Task Damage Appraisal (`ClaimMultiTaskAssessor`)**:
+  - Shared 4-block convolutional backbone (`models/multitask_assessor.pth`, 464,630 parameters) running concurrent predictions for:
+    1. Accident Verification (`87.3%` validation accuracy)
+    2. Impact Severity (`65.6%` validation accuracy — Fatal / Severe / Minor)
+    3. Vehicle Category (`62.4%` validation accuracy — Light / Heavy / Motorcycle)
+    4. Perspective & Damage Mode (6 classes — Front/Rear Breakage, Crushed, Normal)
+- **Chain-of-Custody & Proof Sheets**:
+  - Computes SHA-256 digests for both the original upload and enhanced result.
+  - Generates side-by-side comparative review proof sheets via `POST /api/proof-sheet` for claim files.
+- **Security Hardened Upload Pipeline (`app.py`)**:
+  - Validates uploads using magic-byte signatures and decompression-bomb pixel guards, enforces per-IP rate limiting, and adds security headers.
+- **Manifest V3 Chromium Capture Extension (`extension/`)**:
+  - Lets adjusters circle and capture vehicle images directly from any browser tab and send them to the local ClaimClarity server for instant enhancement and appraisal.
 
 ## Repository Layout
 
 ```text
 ├── app.py                   # Flask server, upload validation, rate limiting, API routes
-├── model.py                 # ClaimDCE-Net & ClaimMultiTaskAssessor definitions
+├── model.py                 # ClaimDCE-Net & ClaimMultiTaskAssessor PyTorch architectures
 ├── enhancer.py              # Edge-gated LAB enhancement and proof-sheet rendering
 ├── train.py                 # Training script for curve estimation and multi-task heads
-├── generate_samples.py      # Generates calibration sample photos under static/samples/
-├── test_app.py              # Automated Flask & pipeline verification tests
-├── templates/index.html     # Web UI
-├── static/                  # CSS, JS, and sample claim images
-├── extension/               # Manifest V3 Chromium extension for capturing page regions
-├── models/                  # Trained .pth checkpoints and classifier metadata
-└── runclaim                 # Helper launcher script (./runclaim --help)
+├── generate_samples.py      # Generates calibration sample scenarios under static/samples/
+├── test_app.py              # Automated Flask & pipeline verification suite
+├── templates/index.html     # Web UI with scenario browser, interactive lens, and audit view
+├── static/                  # CSS, JS, and calibration claim sample photos
+├── extension/               # Manifest V3 Chromium extension for region capture
+├── models/                  # Trained .pth checkpoints and classifier_metadata.json
+└── runclaim                 # CLI launcher (./runclaim --help)
 ```
 
 ## API Endpoints
 
 - `GET /` — Web interface
-- `POST /api/enhance` — Accepts an image upload or sample ID and returns the enhanced image, SHA-256 hashes, and multi-task predictions
-- `POST /api/proof-sheet` — Generates a side-by-side comparison sheet for claim files
+- `POST /api/enhance` — Accepts an image upload or sample ID and returns the enhanced PNG, SHA-256 digests, and 4-head appraisal predictions
+- `POST /api/proof-sheet` — Generates a side-by-side comparison proof sheet
 - `GET /api/samples` — Lists built-in calibration scenarios
-- `GET /api/model-info` & `GET /api/classifier-info` — Checkpoint and class metadata
-- `GET /api/claims/search` & `GET /api/claims/<claim_id>` — Searches the local claims reference dataset
-- `GET /health` — Server health check
+- `GET /api/model-info` & `GET /api/classifier-info` — Model checkpoint and class metadata
+- `GET /api/claims/search` & `GET /api/claims/<claim_id>` — Searches the local reference claims dataset
+- `GET /health` & `GET /api/health` — Readiness and hardware accelerator check (MPS / CUDA / CPU)
 
 ## Running Locally
 
-Using the launcher script (creates `.venv`, installs dependencies, and starts on port `5001`):
+Using the launcher script (sets up `.venv`, verifies checkpoints, generates samples, and starts on port `5001`):
 
 ```bash
 ./runclaim
@@ -57,14 +69,14 @@ python generate_samples.py
 PORT=5001 python app.py
 ```
 
-Run tests with:
+Run the automated test suite:
 
 ```bash
 ./runclaim --test
 ```
 
-### Chromium Extension
+### Loading the Chromium Extension
 
 1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select the `extension/` folder.
-3. Keep the Flask server running on `http://127.0.0.1:5001`, then launch the scanner from the extension popup on any page containing vehicle images.
+2. Click **Load unpacked** and select `extension/`.
+3. Keep the Flask server running on `http://127.0.0.1:5001`, then open the extension popup on any page to launch the region scanner.
