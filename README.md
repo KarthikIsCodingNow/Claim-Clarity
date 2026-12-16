@@ -2,6 +2,9 @@
 
 Web app and Manifest V3 Chrome extension for inspecting dark, noisy, or low-contrast auto insurance claim photos without altering pixel dimensions or using generative models.
 
+- **Live Demo**: https://claimclarity-v1.vercel.app
+- **Repository**: https://github.com/KarthikIsCodingNow/Claim-Clarity
+
 Outputs are review aids only. Original uploads are kept untouched alongside SHA-256 checksums.
 
 ## What It Does
@@ -81,7 +84,7 @@ You can download the packaged zip directly from the web app at `/static/download
 3. Click **Load unpacked** and select the folder containing `manifest.json`.
 4. Pin **ClaimClarity AI** to your toolbar and press `Alt+C` on any page to circle and enhance an image.
 
-By default, `extension/background.js` checks `http://127.0.0.1:5001/api/health` first (700 ms timeout) and automatically falls back to the live Vercel API if no local server is running.
+By default, `extension/background.js` checks `http://127.0.0.1:5001/api/health` first (700 ms timeout) and automatically falls back to `https://claimclarity-v1.vercel.app` if no local server is running.
 
 ## API Endpoints
 
