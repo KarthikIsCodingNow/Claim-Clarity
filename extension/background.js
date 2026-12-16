@@ -5,7 +5,7 @@
  */
 
 const LOCAL_API_BASE = "http://127.0.0.1:5001";
-const LIVE_API_BASE = "https://claim-clarity.vercel.app";
+const LIVE_API_BASE = "https://claimclarity-v1.vercel.app";
 
 async function resolveApiBase() {
   const stored = await chrome.storage.local.get(["api_target", "custom_api_url"]);
