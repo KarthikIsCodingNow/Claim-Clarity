@@ -78,9 +78,15 @@
     <!-- Mouse-Tracking Gradient Glow Spot (Moves smoothly with cursor) -->
     <div id="hero-cursor-spot" class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-[50vw] h-[50vw] max-w-[650px] max-h-[650px] rounded-full blur-[100px] mix-blend-screen opacity-70 transition-all duration-75 ease-out z-0" style="background: radial-gradient(circle, rgba(219, 74, 43, 0.45) 0%, rgba(248, 163, 72, 0.22) 45%, transparent 70%); left: 50%; top: 40%;"></div>
 
-    <!-- Main Typographic Headline -->
-    <div class="relative z-10 py-6 lg:py-10 select-none animate-raw-entrance">
-      <h1 class="font-clash font-bold text-[15vw] lg:text-[12vw] uppercase leading-[0.82] tracking-[-0.04em] text-[#F5F5F0]" aria-label="CLAIM CLARITY">
+    <!-- Main Typographic Headline: Pixelated Mash with Interactive Map Radius Lasso Lens -->
+    <div id="hero-headline-wrapper" class="relative z-10 py-6 lg:py-10 select-none animate-raw-entrance">
+      <!-- Base Layer: Pixelated Mash roughly resembling CLAIM CLARITY -->
+      <h1 class="hero-headline-mash font-clash font-bold text-[15vw] lg:text-[12vw] uppercase leading-[0.82] tracking-[-0.04em] select-none pointer-events-none" aria-hidden="true">
+        <span class="block">CLAIM</span>
+        <span class="block ml-[10vw]">CLARITY<span class="text-[#DB4A2B]">.</span></span>
+      </h1>
+      <!-- Overlay Layer: 1:1 Razor Clarity revealed inside cursor map radius -->
+      <h1 id="hero-headline-clear" class="hero-headline-clear font-clash font-bold text-[15vw] lg:text-[12vw] uppercase leading-[0.82] tracking-[-0.04em] text-[#F5F5F0] select-none pointer-events-none absolute inset-0 py-6 lg:py-10" aria-label="CLAIM CLARITY">
         <span class="block">CLAIM</span>
         <span class="block ml-[10vw] text-[#F5F5F0]">CLARITY<span class="text-[#DB4A2B]">.</span></span>
       </h1>
