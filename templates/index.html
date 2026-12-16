@@ -55,6 +55,7 @@
 
     <!-- Center/Right: Text links in Satoshi -->
     <div class="hidden md:flex items-center space-x-8 text-[14px] font-medium tracking-[0.1em] text-[#A09D95] uppercase">
+      <a href="#chrome-extension" class="text-[#DB4A2B] font-bold hover:text-[#F5F5F0] transition-colors">EXTENSION</a>
       <a href="#evidence-lab" class="hover:text-[#DB4A2B] transition-colors">EVIDENCE LAB</a>
       <a href="#product-grid" class="hover:text-[#DB4A2B] transition-colors">SCENARIOS</a>
       <a href="#pipeline-spec" class="hover:text-[#DB4A2B] transition-colors">PIPELINE</a>
@@ -117,12 +118,16 @@
       </div>
 
       <!-- Hero CTAs -->
-      <div class="md:col-span-6 lg:col-span-7 flex flex-wrap items-center md:justify-end gap-6">
-        <a href="#evidence-lab" class="btn-raw">
-          <span>ENHANCE CLAIM PHOTO</span>
+      <div class="md:col-span-6 lg:col-span-7 flex flex-wrap items-center md:justify-end gap-4">
+        <a href="/static/downloads/claimclarity-extension.zip" download="claimclarity-extension.zip" class="btn-raw inline-flex items-center space-x-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>DOWNLOAD EXTENSION (.ZIP)</span>
+        </a>
+        <a href="#evidence-lab" class="btn-raw-outline">
+          <span>OPEN EVIDENCE LAB</span>
         </a>
         <a href="#product-grid" class="inline-flex items-center space-x-2 text-[#DB4A2B] font-bold text-[14px] uppercase tracking-[0.15em] hover:text-[#FFFFFF] transition-colors group">
-          <span>BROWSE 6 SCENARIOS</span>
+          <span>6 SCENARIOS</span>
           <span class="transform group-hover:translate-x-1.5 transition-transform duration-200">&rarr;</span>
         </a>
       </div>
@@ -141,6 +146,141 @@
       <p class="text-[#A09D95] max-w-4xl text-[12px] leading-relaxed">
         Enhanced imagery is an assistive visual aid to support human adjuster appraisal. It is <strong class="underline text-[#F5F5F0]">not a replacement</strong> for original evidentiary photos and does <strong class="underline text-[#F5F5F0]">not constitute an automated claim decision</strong>. Untouched original files remain archived with cryptographic SHA-256 integrity hashes.
       </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Chrome Extension Spotlight & 4-Step Visual Install Guide
+       ======================================================================== -->
+  <section id="chrome-extension" class="w-full px-6 lg:px-12 py-20 border-b border-[#2D2D2D] bg-[#141414]">
+    <div class="max-w-7xl mx-auto space-y-12">
+
+      <!-- Spotlight Hero Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-2 border-[#DB4A2B] bg-[#181818] p-8 lg:p-10 shadow-[10px_10px_0_#DB4A2B]">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-widest">
+            <span class="px-2.5 py-1 bg-[#DB4A2B] text-white font-bold">FEATURED TOOL &bull; MANIFEST V3</span>
+            <span class="px-2.5 py-1 bg-[#121212] text-[#F5F5F0] border border-[#2D2D2D]">CHROME / BRAVE / EDGE</span>
+            <span class="text-[#34A853] font-bold">AUTO-CONNECTS LIVE &amp; LOCAL</span>
+          </div>
+
+          <h2 class="font-clash font-bold text-4xl lg:text-5xl uppercase leading-[0.95] tracking-tight text-[#F5F5F0]">
+            CIRCLE-TO-ENHANCE <span class="text-[#DB4A2B]">CHROME EXTENSION</span>
+          </h2>
+
+          <p class="text-sm lg:text-base text-[#A09D95] leading-relaxed max-w-2xl">
+            Circle any vehicle photo on any webpage, claims portal, or email attachment with <kbd class="px-1.5 py-0.5 bg-[#242424] text-[#F5F5F0] font-mono text-xs border border-[#383838]">Alt+C</kbd>. The extension captures the selected region, applies 1:1 LAB CLAHE enhancement via the live API (or local port <code class="text-[#F5F5F0] font-mono">5001</code> when running), and opens an interactive before/after split slider right in your toolbar.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="/static/downloads/claimclarity-extension.zip" download="claimclarity-extension.zip" class="btn-raw inline-flex items-center space-x-2.5">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>DOWNLOAD EXTENSION (.ZIP)</span>
+            </a>
+            <a href="#extension-install-guide" class="btn-raw-outline inline-flex items-center space-x-2">
+              <span>4-STEP INSTALL GUIDE</span>
+              <span>&darr;</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#2D2D2D] text-[11px] font-mono uppercase">
+            <div>
+              <span class="text-[#8C8A85] block">PACKAGE</span>
+              <span class="text-[#F5F5F0] font-bold">claimclarity-extension.zip</span>
+            </div>
+            <div>
+              <span class="text-[#8C8A85] block">SHORTCUT</span>
+              <span class="text-[#DB4A2B] font-bold">Alt + C (ANY TAB)</span>
+            </div>
+            <div>
+              <span class="text-[#8C8A85] block">ENDPOINT</span>
+              <span class="text-[#F5F5F0] font-bold">VERCEL + 127.0.0.1:5001</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="border border-[#2D2D2D] bg-[#121212] p-3 space-y-2">
+            <div class="flex items-center justify-between text-[10px] font-mono uppercase text-[#A09D95] px-1">
+              <span>LIVE LASSO WORKFLOW PREVIEW</span>
+              <span class="text-[#DB4A2B] font-bold">MV3 POPUP + CANVAS</span>
+            </div>
+            <img src="/static/extension-guide/extension-live-preview.png" alt="ClaimClarity Circle-to-Enhance Chrome Extension Workflow" class="w-full h-auto border border-[#2D2D2D] object-cover" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step Visual Installation Guide -->
+      <div id="extension-install-guide" class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#2D2D2D] pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#DB4A2B] block">INSTALLATION WALKTHROUGH</span>
+            <h3 class="font-clash font-bold text-2xl lg:text-3xl uppercase tracking-tight text-[#F5F5F0]">
+              INSTALL IN 60 SECONDS (DEVELOPER MODE)
+            </h3>
+          </div>
+          <span class="text-xs font-mono text-[#A09D95] uppercase">NO CHROME WEB STORE ACCOUNT REQUIRED</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Step 1 -->
+          <div class="border border-[#2D2D2D] bg-[#181818] p-4 flex flex-col space-y-4">
+            <div class="border border-[#2D2D2D] bg-[#121212] overflow-hidden">
+              <img src="/static/extension-guide/step-1-download.svg" alt="Step 1: Download and unzip claimclarity-extension.zip" class="w-full h-auto block">
+            </div>
+            <div class="space-y-1.5 flex-1">
+              <div class="text-[11px] font-mono font-bold text-[#DB4A2B] uppercase">STEP 01 / DOWNLOAD &amp; UNZIP</div>
+              <h4 class="font-clash font-bold text-lg uppercase text-[#F5F5F0]">EXTRACT THE ARCHIVE</h4>
+              <p class="text-xs text-[#A09D95] leading-relaxed">
+                Download <code class="text-[#F5F5F0]">claimclarity-extension.zip</code> and unzip it into a permanent folder containing <code class="text-[#F5F5F0]">manifest.json</code>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="border border-[#2D2D2D] bg-[#181818] p-4 flex flex-col space-y-4">
+            <div class="border border-[#2D2D2D] bg-[#121212] overflow-hidden">
+              <img src="/static/extension-guide/step-2-devmode.svg" alt="Step 2: Open chrome://extensions and enable Developer mode" class="w-full h-auto block">
+            </div>
+            <div class="space-y-1.5 flex-1">
+              <div class="text-[11px] font-mono font-bold text-[#DB4A2B] uppercase">STEP 02 / DEVELOPER MODE</div>
+              <h4 class="font-clash font-bold text-lg uppercase text-[#F5F5F0]">OPEN EXTENSIONS PAGE</h4>
+              <p class="text-xs text-[#A09D95] leading-relaxed">
+                Open <code class="text-[#F5F5F0]">chrome://extensions/</code> in Chrome, Brave, or Edge and toggle <strong class="text-[#F5F5F0]">Developer mode</strong> ON (top-right).
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="border border-[#2D2D2D] bg-[#181818] p-4 flex flex-col space-y-4">
+            <div class="border border-[#2D2D2D] bg-[#121212] overflow-hidden">
+              <img src="/static/extension-guide/step-3-load-unpacked.svg" alt="Step 3: Click Load unpacked and select extracted folder" class="w-full h-auto block">
+            </div>
+            <div class="space-y-1.5 flex-1">
+              <div class="text-[11px] font-mono font-bold text-[#DB4A2B] uppercase">STEP 03 / LOAD UNPACKED</div>
+              <h4 class="font-clash font-bold text-lg uppercase text-[#F5F5F0]">SELECT EXTENSION FOLDER</h4>
+              <p class="text-xs text-[#A09D95] leading-relaxed">
+                Click <strong class="text-[#F5F5F0]">Load unpacked</strong> (top-left) and select the unzipped folder. ClaimClarity AI appears immediately.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="border border-[#2D2D2D] bg-[#181818] p-4 flex flex-col space-y-4">
+            <div class="border border-[#2D2D2D] bg-[#121212] overflow-hidden">
+              <img src="/static/extension-guide/step-4-pin-use.svg" alt="Step 4: Pin extension and press Alt+C on any tab" class="w-full h-auto block">
+            </div>
+            <div class="space-y-1.5 flex-1">
+              <div class="text-[11px] font-mono font-bold text-[#DB4A2B] uppercase">STEP 04 / PIN &amp; USE LIVE</div>
+              <h4 class="font-clash font-bold text-lg uppercase text-[#F5F5F0]">CIRCLE ANY CLAIM PHOTO</h4>
+              <p class="text-xs text-[#A09D95] leading-relaxed">
+                Pin the icon to your toolbar, open any claim photo or portal, and press <kbd class="px-1 py-0.5 bg-[#242424] text-[#F5F5F0] font-mono text-[10px]">Alt+C</kbd> to lasso &amp; enhance live.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -705,13 +845,13 @@
             Raw Form Brutalist Evidence Clarity System. Engineered for automobile, property, and casualty insurance claims investigation.
           </p>
           <div class="flex items-center space-x-4 pt-2 text-[#F5F5F0]">
-            <a href="#" class="w-10 h-10 border border-[#2D2D2D] bg-[#141414] flex items-center justify-center hover:bg-[#DB4A2B] hover:border-[#DB4A2B] transition-colors" title="Repository">
+            <a href="https://github.com/KarthikIsCodingNow/Claim-Clarity" target="_blank" rel="noopener" class="w-10 h-10 border border-[#2D2D2D] bg-[#141414] flex items-center justify-center hover:bg-[#DB4A2B] hover:border-[#DB4A2B] transition-colors" title="GitHub Repository">
               <i data-lucide="github" class="w-4 h-4"></i>
             </a>
-            <a href="#" class="w-10 h-10 border border-[#2D2D2D] bg-[#141414] flex items-center justify-center hover:bg-[#DB4A2B] hover:border-[#DB4A2B] transition-colors" title="Documentation">
-              <i data-lucide="file-text" class="w-4 h-4"></i>
+            <a href="#chrome-extension" class="w-10 h-10 border border-[#2D2D2D] bg-[#141414] flex items-center justify-center hover:bg-[#DB4A2B] hover:border-[#DB4A2B] transition-colors" title="Chrome Extension">
+              <i data-lucide="puzzle" class="w-4 h-4"></i>
             </a>
-            <a href="#" class="w-10 h-10 border border-[#2D2D2D] bg-[#141414] flex items-center justify-center hover:bg-[#DB4A2B] hover:border-[#DB4A2B] transition-colors" title="Security & Compliance">
+            <a href="/health" target="_blank" class="w-10 h-10 border border-[#2D2D2D] bg-[#141414] flex items-center justify-center hover:bg-[#DB4A2B] hover:border-[#DB4A2B] transition-colors" title="System Health">
               <i data-lucide="shield" class="w-4 h-4"></i>
             </a>
           </div>

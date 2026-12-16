@@ -24,6 +24,7 @@ __pycache__/
 # Datasets & Large Archives
 datasets/
 *.zip
+!static/downloads/*.zip
 *.tar.gz
 
 # Model checkpoints (large binary weights)
@@ -46,3 +47,4 @@ Thumbs.db
 # Logs & Temporary files
 *.log
 scratch/
+node_modules/

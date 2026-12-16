@@ -4,7 +4,31 @@
  * and cross-tab storage management.
  */
 
-const API_BASE = "http://127.0.0.1:5001";
+const LOCAL_API_BASE = "http://127.0.0.1:5001";
+const LIVE_API_BASE = "https://claim-clarity.vercel.app";
+
+async function resolveApiBase() {
+  const stored = await chrome.storage.local.get(["api_target", "custom_api_url"]);
+  const target = stored.api_target || "auto";
+
+  if (target === "local") return LOCAL_API_BASE;
+  if (target === "live") return LIVE_API_BASE;
+  if (target === "custom" && stored.custom_api_url) {
+    return stored.custom_api_url.replace(/\/+$/, "");
+  }
+
+  // Auto mode: prefer local ML server if reachable within 700ms, otherwise use live Vercel deployment
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 700);
+    const res = await fetch(`${LOCAL_API_BASE}/api/health`, { method: "GET", signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) return LOCAL_API_BASE;
+  } catch (_) {
+    // Local server not running; fall back to live Vercel API
+  }
+  return LIVE_API_BASE;
+}
 
 // Set initial badge state
 chrome.runtime.onInstalled.addListener(() => {
@@ -100,8 +124,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
         // Default to classic_clahe as requested
         const targetMode = request.mode || "classic_clahe";
+        const apiBase = await resolveApiBase();
 
-        const response = await fetch(`${API_BASE}/api/enhance`, {
+        const response = await fetch(`${apiBase}/api/enhance`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -150,16 +175,19 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
-  // 4. Check backend health
+  // 4. Check backend health (auto-resolves Local 5001 or Live Vercel)
   if (request.action === "CHECK_BACKEND_STATUS") {
-    fetch(`${API_BASE}/api/health`, { method: "GET" })
-      .then((res) => res.json())
-      .then((data) => {
-        sendResponse({ online: true, data });
-      })
-      .catch((err) => {
+    (async () => {
+      try {
+        const apiBase = await resolveApiBase();
+        const res = await fetch(`${apiBase}/api/health`, { method: "GET" });
+        const data = await res.json();
+        const isLocal = apiBase.includes("127.0.0.1") || apiBase.includes("localhost");
+        sendResponse({ online: res.ok, apiBase, isLocal, data });
+      } catch (err) {
         sendResponse({ online: false, error: err.message });
-      });
+      }
+    })();
     return true;
   }
 

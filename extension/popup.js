@@ -84,13 +84,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /**
-   * Ping local ClaimClarity backend on port 5001
+   * Ping ClaimClarity backend (Local 5001 or Live Vercel)
    */
   function checkBackendHealth() {
     chrome.runtime.sendMessage({ action: "CHECK_BACKEND_STATUS" }, (response) => {
       if (response && response.online) {
         backendDot.className = "status-dot online";
-        backendText.textContent = "ML ONLINE (5001)";
+        backendText.textContent = response.isLocal ? "LOCAL (5001)" : "CLOUD LIVE";
         backendText.style.color = "#34A853";
       } else {
         backendDot.className = "status-dot offline";

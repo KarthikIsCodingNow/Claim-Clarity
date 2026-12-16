@@ -506,20 +506,37 @@ def get_proof_sheet():
         return jsonify({"error": f"Failed to generate proof sheet (Event Ref: {event_ref})."}), 500
 
 
+@app.route("/download/extension", methods=["GET"])
+def download_extension_zip():
+    zip_path = os.path.join(app.static_folder, "downloads", "claimclarity-extension.zip")
+    if not os.path.isfile(zip_path):
+        return jsonify({"error": "Extension package not found."}), 404
+    return send_file(
+        zip_path,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name="claimclarity-extension.zip"
+    )
+
+
 @app.route("/health", methods=["GET"])
 @app.route("/api/health", methods=["GET"])
 def health():
     import cv2
     import numpy as np
-    import torch
+    try:
+        import torch
+        pytorch_version = torch.__version__
+    except ImportError:
+        pytorch_version = "serverless-cpu (optional)"
     return jsonify({
         "status": "healthy",
         "service": "ClaimClarity AI",
-        "model": "ClaimDCE-Net",
+        "model": "ClaimDCE-Net" if enhancer.neural_model is not None else "Forensic LAB CLAHE",
         "trained_weights_loaded": enhancer.neural_model is not None,
         "classifier_loaded": enhancer.classifier_model is not None,
         "device": str(enhancer.device),
-        "pytorch_version": torch.__version__,
+        "pytorch_version": pytorch_version,
         "opencv_version": cv2.__version__,
         "numpy_version": np.__version__,
         "dimension_preservation": "Strict 100%",

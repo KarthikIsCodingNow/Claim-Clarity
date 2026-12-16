@@ -1,82 +1,114 @@
-# ClaimClarity AI
+# ClaimClarity
 
-ClaimClarity AI is a forensic photo-enhancement and damage-appraisal web app built for auto insurance review workflows. It helps adjusters inspect dark, shadowed, or noisy claimant photos—such as wheel wells, undercarriages, hail dents, and hairline panel scratches—without altering pixel dimensions, shifting paint colors, or running generative models that could invent damage.
+Web app and Manifest V3 Chrome extension for inspecting dark, noisy, or low-contrast auto insurance claim photos without altering pixel dimensions or using generative models.
 
-> Review aid only: enhanced outputs support human adjuster inspection. Original claimant files remain untouched alongside SHA-256 checksums and are never replaced.
+Outputs are review aids only. Original uploads are kept untouched alongside SHA-256 checksums.
 
-## Strengths & Core Capabilities
+## What It Does
 
-- **Non-Generative Forensic Enhancement (`ClaimDCE-Net` + `enhancer.py`)**:
-  - Avoids GANs and diffusion models so no synthetic textures or false scratches are introduced into evidence.
-  - Combines an edge-gated gradient pre-filter with **ClaimDCE-Net** (`models/claim_dce_model.pth`, 79,422 parameters), a 7-layer symmetrical CNN trained zero-reference to predict 8-iteration pixel-wise quadratic tone-curve maps.
-  - Operates in CIE LAB space, adjusting only Luminance (`L`) while locking Chrominance (`A`/`B`) so factory vehicle paint shades stay true and specular highlights do not clip.
-  - Enforces strict **1:1 resolution preservation** (`w x h` input == `w x h` output) and outputs lossless PNGs.
-- **4-Head Multi-Task Damage Appraisal (`ClaimMultiTaskAssessor`)**:
-  - Shared 4-block convolutional backbone (`models/multitask_assessor.pth`, 464,630 parameters) running concurrent predictions for:
-    1. Accident Verification (`87.3%` validation accuracy)
-    2. Impact Severity (`65.6%` validation accuracy — Fatal / Severe / Minor)
-    3. Vehicle Category (`62.4%` validation accuracy — Light / Heavy / Motorcycle)
-    4. Perspective & Damage Mode (6 classes — Front/Rear Breakage, Crushed, Normal)
-- **Chain-of-Custody & Proof Sheets**:
-  - Computes SHA-256 digests for both the original upload and enhanced result.
-  - Generates side-by-side comparative review proof sheets via `POST /api/proof-sheet` for claim files.
-- **Security Hardened Upload Pipeline (`app.py`)**:
-  - Validates uploads using magic-byte signatures and decompression-bomb pixel guards, enforces per-IP rate limiting, and adds security headers.
-- **Manifest V3 Chromium Capture Extension (`extension/`)**:
-  - Lets adjusters circle and capture vehicle images directly from any browser tab and send them to the local ClaimClarity server for instant enhancement and appraisal.
+- **1:1 Image Enhancement (`enhancer.py`)**:
+  - **LAB CLAHE (`classic_clahe`)**: Applies bilateral denoising and Contrast Limited Adaptive Histogram Equalization on the `L` (luminance) channel while locking `A` and `B` chrominance channels so paint colors do not shift. Runs everywhere, including lightweight serverless environments.
+  - **Neural Curve Estimation (`neural_dce` / `hybrid_forensic`)**: When PyTorch and local checkpoints (`models/*.pth`) are present, runs `ClaimDCE-Net` (7-layer symmetric CNN predicting 8-iteration pixel-wise quadratic curve maps) and optional high-pass scratch isolation.
+- **Multi-Task Appraisal (`model.py`)**: Local PyTorch mode loads `ClaimMultiTaskAssessor`, `ClaimDamageClassifier`, and `ClaimVehicleRecognizer` for damage mode, severity, vehicle type, and accident verification. Serverless deployments without PyTorch fall back to deterministic LAB CLAHE mode.
+- **Proof Sheets & Chain of Custody**: Computes SHA-256 hashes for input and output images and renders side-by-side comparison PNGs via `POST /api/proof-sheet`.
+- **Upload Validation (`app.py`)**: Checks magic bytes (JPEG, PNG, WEBP), file extensions, and image dimensions (16×16 min, 8192×8192 / 36 MP max), with per-IP rate limiting (35 req/min) and security headers.
+- **Chrome Extension (`extension/`)**: Manifest V3 extension with an `Alt+C` lasso overlay (`content.js`) that captures any region on any tab, sends it to the active backend (auto-detecting local `127.0.0.1:5001` first, then falling back to the live Vercel deployment), and displays a before/after split slider in the popup.
 
 ## Repository Layout
 
 ```text
-├── app.py                   # Flask server, upload validation, rate limiting, API routes
-├── model.py                 # ClaimDCE-Net & ClaimMultiTaskAssessor PyTorch architectures
-├── enhancer.py              # Edge-gated LAB enhancement and proof-sheet rendering
-├── train.py                 # Training script for curve estimation and multi-task heads
-├── generate_samples.py      # Generates calibration sample scenarios under static/samples/
-├── test_app.py              # Automated Flask & pipeline verification suite
-├── templates/index.html     # Web UI with scenario browser, interactive lens, and audit view
-├── static/                  # CSS, JS, and calibration claim sample photos
-├── extension/               # Manifest V3 Chromium extension for region capture
-├── models/                  # Trained .pth checkpoints and classifier_metadata.json
-└── runclaim                 # CLI launcher (./runclaim --help)
+├── api/index.py                 # Vercel serverless WSGI entrypoint
+├── app.py                       # Flask app, validation, rate limiting, and API routes
+├── enhancer.py                  # LAB CLAHE pipeline, optional PyTorch inference, proof sheets
+├── model.py                     # PyTorch architectures (ClaimDCE_Net, ClaimMultiTaskAssessor, etc.)
+├── train.py                     # Training script for local checkpoints
+├── generate_samples.py          # Generates calibration sample images in static/samples/
+├── test_app.py                  # Unittest verification suite
+├── templates/index.html         # Web UI, Evidence Lab, and Chrome Extension download/guide
+├── static/
+│   ├── app.css, app.js          # Frontend styles and interactive split/loupe controls
+│   ├── downloads/               # Packaged claimclarity-extension.zip
+│   ├── extension-guide/         # Step-by-step installation diagrams and preview
+│   └── samples/                 # Sample claim scenarios
+├── extension/                   # Manifest V3 Chrome extension source
+├── models/                      # Local .pth weights (gitignored) and metadata JSON files
+├── requirements.txt             # Serverless dependencies (Flask, Pillow, NumPy, OpenCV headless)
+├── requirements-local.txt       # Full local dependencies (+ PyTorch, torchvision)
+├── vercel.json                  # Vercel routing and function bundling config
+└── runclaim                     # Local launcher script (./runclaim --help)
 ```
 
-## API Endpoints
+## Local Setup
 
-- `GET /` — Web interface
-- `POST /api/enhance` — Accepts an image upload or sample ID and returns the enhanced PNG, SHA-256 digests, and 4-head appraisal predictions
-- `POST /api/proof-sheet` — Generates a side-by-side comparison proof sheet
-- `GET /api/samples` — Lists built-in calibration scenarios
-- `GET /api/model-info` & `GET /api/classifier-info` — Model checkpoint and class metadata
-- `GET /api/claims/search` & `GET /api/claims/<claim_id>` — Searches the local reference claims dataset
-- `GET /health` & `GET /api/health` — Readiness and hardware accelerator check (MPS / CUDA / CPU)
-
-## Running Locally
-
-Using the launcher script (sets up `.venv`, verifies checkpoints, generates samples, and starts on port `5001`):
+### Quick Start
 
 ```bash
 ./runclaim
 ```
 
-Or manually:
+`./runclaim` sets up `.venv`, installs dependencies, generates sample images if needed, and starts Flask on `http://127.0.0.1:5001`.
+
+### Manual Setup
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-local.txt   # Use requirements.txt for CLAHE-only without PyTorch
 python generate_samples.py
 PORT=5001 python app.py
 ```
 
-Run the automated test suite:
+### Environment Variables
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` | `5001` | Port used when running `python app.py` directly. |
+
+### Running Tests
 
 ```bash
-./runclaim --test
+.venv/bin/python -m unittest test_app.py -v
 ```
 
-### Loading the Chromium Extension
+*(Note: `test_claims_search_and_detail` expects the optional `datasets/claim-images/archive/insurance_claims_dataset.csv` file locally.)*
 
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select `extension/`.
-3. Keep the Flask server running on `http://127.0.0.1:5001`, then open the extension popup on any page to launch the region scanner.
+## Chrome Extension Setup
+
+You can download the packaged zip directly from the web app at `/static/downloads/claimclarity-extension.zip` (or `/download/extension`), or load the `extension/` directory directly from this repo:
+
+1. Download and unzip `claimclarity-extension.zip` (or clone the repo and use `extension/`).
+2. Open `chrome://extensions/` in Chrome, Brave, or Edge and enable **Developer mode** (top-right).
+3. Click **Load unpacked** and select the folder containing `manifest.json`.
+4. Pin **ClaimClarity AI** to your toolbar and press `Alt+C` on any page to circle and enhance an image.
+
+By default, `extension/background.js` checks `http://127.0.0.1:5001/api/health` first (700 ms timeout) and automatically falls back to the live Vercel API if no local server is running.
+
+## API Endpoints
+
+| Method | Path | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Web interface and extension download/install guide |
+| `GET` | `/download/extension` | Downloads `claimclarity-extension.zip` |
+| `POST` | `/api/enhance` | Enhances an uploaded image (`file` or base64) or `sample_id`; returns base64 PNG + metadata |
+| `POST` | `/api/proof-sheet` | Generates and downloads a side-by-side comparison PNG proof sheet |
+| `GET` | `/api/samples` | Lists built-in calibration claim scenarios |
+| `GET` | `/api/model-info` | Returns `ClaimDCE-Net` status and metadata |
+| `GET` | `/api/classifier-info` | Returns multi-task classifier status and class definitions |
+| `GET` | `/api/claims/search` | Searches local reference claims CSV (if present) |
+| `GET` | `/api/claims/<claim_id>` | Fetches a single claim record from the local reference CSV |
+| `GET` | `/health`, `/api/health` | Service readiness, OpenCV/NumPy/PyTorch status, and security flags |
+
+## Vercel Deployment
+
+The project is configured for Vercel Python serverless deployment:
+
+- `api/index.py` exports the Flask `app` instance from `app.py`.
+- `requirements.txt` includes only `flask`, `pillow`, `numpy`, and `opencv-python-headless` so the Python lambda stays well under Vercel's 250 MB unzipped bundle limit.
+- `vercel.json` bundles `templates/**`, `static/**`, and `models/*.json` with `api/index.py` and rewrites all routes through Flask.
+- `.vercelignore` excludes `docs/`, `scripts/`, `node_modules/`, `.venv/`, `datasets/`, `testapp/`, and `models/*.pth`.
+
+To deploy with Vercel CLI:
+
+```bash
+npx vercel --prod
+```
